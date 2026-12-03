@@ -101,4 +101,60 @@ for formula_file in "$FORMULA_DIR"/*.rb; do
     echo "  Successfully updated $formula_file to $LATEST_TAG"
 done
 
+# Casks install a prebuilt release asset: their version and checksum follow the latest release.
+for cask_file in Casks/*.rb; do
+    if [ ! -f "$cask_file" ]; then
+        continue
+    fi
+
+    echo "Processing $cask_file..."
+
+    REPO_URL=$(grep -m 1 'homepage' "$cask_file" | cut -d'"' -f2)
+
+    if [[ "$REPO_URL" != *"github.com"* ]]; then
+        echo "  Skipping: Homepage is not a GitHub URL ($REPO_URL)"
+        continue
+    fi
+
+    REPO=$(echo "$REPO_URL" | sed 's|https://github.com/||' | sed 's|/$||')
+    LATEST_TAG=$(gh release view --repo "$REPO" --json tagName --jq .tagName || echo "")
+
+    if [ -z "$LATEST_TAG" ]; then
+        echo "  Error: Could not determine latest tag for $REPO"
+        continue
+    fi
+
+    VERSION="${LATEST_TAG#v}"
+
+    if grep -q "^  version \"$VERSION\"" "$cask_file"; then
+        echo "  Cask is already up to date ($LATEST_TAG)."
+        continue
+    fi
+
+    # The asset keeps its name from one release to the next.
+    ASSET=$(grep -m 1 '^  url ' "$cask_file" | cut -d'"' -f2 | sed 's|.*/||')
+    URL="https://github.com/$REPO/releases/download/$LATEST_TAG/$ASSET"
+
+    TEMP_FILE=$(mktemp)
+    if ! curl -L -s -f -o "$TEMP_FILE" "$URL"; then
+        echo "  Error: Failed to download $URL"
+        rm -f "$TEMP_FILE"
+        continue
+    fi
+
+    if command -v shasum &> /dev/null; then
+        SHA256=$(shasum -a 256 "$TEMP_FILE" | awk '{print $1}')
+    else
+        SHA256=$(sha256sum "$TEMP_FILE" | awk '{print $1}')
+    fi
+    rm -f "$TEMP_FILE"
+
+    TMP_CASK=$(mktemp)
+    sed "s|^  version \".*\"|  version \"$VERSION\"|; s|^  sha256 \".*\"|  sha256 \"$SHA256\"|" "$cask_file" > "$TMP_CASK"
+    cat "$TMP_CASK" > "$cask_file"
+    rm -f "$TMP_CASK"
+
+    echo "  Successfully updated $cask_file to $LATEST_TAG"
+done
+
 echo "Done."

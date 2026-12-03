@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# generate_readme.sh — regenerate README.md from all Formula/*.rb files
+# generate_readme.sh — regenerate README.md from all Formula/*.rb and Casks/*.rb files
 set -euo pipefail
 
 FORMULA_DIR="Formula"
@@ -92,11 +92,37 @@ for i in "${!NAMES[@]}"; do
     "$name_cell" "$desc" "$version" "$install" >> "$OUT"
 done
 
+# ── casks ─────────────────────────────────────────────────────────────────────
+
+CASK_DIR="Casks"
+
+if compgen -G "$CASK_DIR/*.rb" > /dev/null; then
+  printf "\n## Available Casks\n\n" >> "$OUT"
+  printf "| Cask | Description | Version | Install |\n" >> "$OUT"
+  printf "| --- | --- | --- | --- |\n" >> "$OUT"
+
+  for rb in "$CASK_DIR"/*.rb; do
+    name=$(basename "$rb" .rb)
+    desc=$(ruby_field "$rb" "desc")
+    homepage=$(ruby_field "$rb" "homepage")
+
+    version=""
+    if [[ "$homepage" == *"github.com"* ]]; then
+      repo=$(echo "$homepage" | sed 's|https://github.com/||;s|/$||')
+      version=$(latest_version "$repo")
+    fi
+    [[ -z "$version" ]] && version="v$(ruby_field "$rb" "version")"
+
+    printf "| [\`%s\`](%s) | %s | %s | \`brew install --cask qjoly/tap/%s\` |\n" \
+      "$name" "$homepage" "$desc" "$version" "$name" >> "$OUT"
+  done
+fi
+
 cat >> "$OUT" << 'FOOTER'
 
 ## Updating
 
-Formulae are updated automatically every day via GitHub Actions.
+Formulae and casks are updated automatically every day via GitHub Actions.
 To trigger a manual update: **Actions → Update formulae & README → Run workflow**.
 FOOTER
 
