@@ -1,0 +1,34 @@
+name: Refresh checksums & README
+
+on:
+  pull_request:
+    paths:
+      - "Formula/**"
+      - "Casks/**"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    # Forks get a read-only token.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+
+      - run: bash update_checksums.sh
+
+      - run: bash generate_readme.sh
+
+      - name: Push changes
+        run: |
+          git add Formula/ Casks/ README.md
+          git diff --cached --quiet && exit 0
+          # Must match gitIgnoredAuthors in renovate.json so Renovate keeps managing the branch.
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: refresh checksums and README"
+          git push

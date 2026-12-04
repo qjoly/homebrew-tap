@@ -1,29 +1,29 @@
 class McpOmni < Formula
   desc "MCP server for Omni Talos cluster management — native gRPC, no omnictl dependency"
   homepage "https://github.com/qjoly/mcp-omni"
-  version "0.1.1"
+  # renovate: datasource=github-releases depName=qjoly/mcp-omni
+  version "0.1.3"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/qjoly/mcp-omni/archive/refs/tags/v0.1.3.tar.gz"
-      sha256 "dd082c5f303836057468cd091a91e7a9f7b10f2b3b29e485e4f5fc946b065712"
+      url "https://github.com/qjoly/mcp-omni/releases/download/v#{version}/mcp-omni-darwin-arm64"
+      sha256 "312a8a75c5324d904bd1b591040ab544fce8433715e93d7a528ed2a71cb00ba4"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://github.com/qjoly/mcp-omni/archive/refs/tags/v0.1.3.tar.gz"
-      sha256 "dd082c5f303836057468cd091a91e7a9f7b10f2b3b29e485e4f5fc946b065712"
+      url "https://github.com/qjoly/mcp-omni/releases/download/v#{version}/mcp-omni-linux-amd64"
+      sha256 "d3fae5724414b235d9c1cb1525d633effa7ed66c62d3daf6e3dfe51acd220551"
     end
   end
 
   def install
-    if OS.mac? && Hardware::CPU.arm?
-      bin.install "mcp-omni-darwin-arm64" => "mcp-omni"
-    elsif OS.linux? && Hardware::CPU.intel?
-      bin.install "mcp-omni-linux-amd64" => "mcp-omni"
-    end
+    binary = Dir["mcp-omni-*"].first
+    # Raw release assets are downloaded without the executable bit.
+    chmod 0755, binary
+    bin.install binary => "mcp-omni"
   end
 
   test do
