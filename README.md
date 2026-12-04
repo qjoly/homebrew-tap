@@ -24,5 +24,5 @@ brew tap qjoly/tap
 
 ## Updating
 
-Formulae and casks are updated automatically every day via GitHub Actions.
-To trigger a manual update: **Actions → Update formulae & README → Run workflow**.
+Renovate bumps each `version`, then the checksums workflow refreshes the
+`sha256` values and this README on the same pull request.

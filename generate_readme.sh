@@ -16,12 +16,6 @@ ruby_field() {
     || true
 }
 
-latest_version() {
-  # Get the latest GitHub release tag for a repo (Owner/Repo)
-  local repo="$1"
-  gh release view --repo "$repo" --json tagName --jq '.tagName' 2>/dev/null || echo ""
-}
-
 # ── collect formula data ──────────────────────────────────────────────────────
 
 declare -a NAMES DESCS HOMEPAGES VERSIONS INSTALLS
@@ -35,16 +29,8 @@ for rb in "$FORMULA_DIR"/*.rb; do
   desc=$(ruby_field "$rb" "desc")
   homepage=$(ruby_field "$rb" "homepage")
 
-  # Version: prefer latest GitHub release if homepage is on GitHub
-  version=""
-  if [[ "$homepage" == *"github.com"* ]]; then
-    repo=$(echo "$homepage" | sed 's|https://github.com/||;s|/$||')
-    version=$(latest_version "$repo")
-  fi
-  # Fallback: version field in formula
-  if [[ -z "$version" ]]; then
-    version=$(ruby_field "$rb" "version")
-  fi
+  version=$(ruby_field "$rb" "version")
+  version=${version:+v$version}
   [[ -z "$version" ]] && version="—"
 
   NAMES+=("$name")
@@ -106,12 +92,9 @@ if compgen -G "$CASK_DIR/*.rb" > /dev/null; then
     desc=$(ruby_field "$rb" "desc")
     homepage=$(ruby_field "$rb" "homepage")
 
-    version=""
-    if [[ "$homepage" == *"github.com"* ]]; then
-      repo=$(echo "$homepage" | sed 's|https://github.com/||;s|/$||')
-      version=$(latest_version "$repo")
-    fi
-    [[ -z "$version" ]] && version="v$(ruby_field "$rb" "version")"
+    version=$(ruby_field "$rb" "version")
+    version=${version:+v$version}
+    [[ -z "$version" ]] && version="—"
 
     printf "| [\`%s\`](%s) | %s | %s | \`brew install --cask qjoly/tap/%s\` |\n" \
       "$name" "$homepage" "$desc" "$version" "$name" >> "$OUT"
@@ -122,8 +105,8 @@ cat >> "$OUT" << 'FOOTER'
 
 ## Updating
 
-Formulae and casks are updated automatically every day via GitHub Actions.
-To trigger a manual update: **Actions → Update formulae & README → Run workflow**.
+Renovate bumps each `version`, then the checksums workflow refreshes the
+`sha256` values and this README on the same pull request.
 FOOTER
 
 echo "README regenerated → $OUT"

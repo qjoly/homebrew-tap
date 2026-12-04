@@ -3,7 +3,9 @@ require "time"
 class TalosctlOidc < Formula
   desc "OIDC certificate exchange server and client for Talos Linux"
   homepage "https://github.com/qjoly/talosctl-oidc"
-  url "https://github.com/qjoly/talosctl-oidc/archive/refs/tags/v0.1.3.tar.gz"
+  # renovate: datasource=github-releases depName=qjoly/talosctl-oidc
+  version "0.1.3"
+  url "https://github.com/qjoly/talosctl-oidc/archive/refs/tags/v#{version}.tar.gz"
   sha256 "916e43aa9579ef40d9c223ef77d64d9e51141eeecdd77ad074a748a5628fda2a"
   license "MIT"
   head "https://github.com/qjoly/talosctl-oidc.git", branch: "main"
