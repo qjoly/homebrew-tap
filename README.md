@@ -20,7 +20,7 @@ brew tap qjoly/tap
 
 | Cask | Description | Version | Install |
 | --- | --- | --- | --- |
-| [`wmr-desk`](https://github.com/qjoly/wmr-explorer-macos) | Desktop on virtual screens inside a Lenovo Explorer (WMR) headset | v0.1.1 | `brew install --cask qjoly/tap/wmr-desk` |
+| [`wmr-desk`](https://github.com/qjoly/wmr-explorer-macos) | Desktop on virtual screens inside a Lenovo Explorer (WMR) headset | v0.1.2 | `brew install --cask qjoly/tap/wmr-desk` |
 
 ## Updating
 

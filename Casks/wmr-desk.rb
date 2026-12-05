@@ -1,7 +1,7 @@
 cask "wmr-desk" do
   # renovate: datasource=github-releases depName=qjoly/wmr-explorer-macos
-  version "0.1.1"
-  sha256 "9849f9bf8b97531a4ad95abaa40a73cdfeca40aa61c6085fe9a33efde15d52f0"
+  version "0.1.2"
+  sha256 "162cfaec9c326bab106797e5680e49cbc516c352d3b0b08e62527ea316d77b3c"
 
   url "https://github.com/qjoly/wmr-explorer-macos/releases/download/v#{version}/WMRDesk.zip"
   name "WMR Desk"
